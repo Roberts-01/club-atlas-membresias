@@ -59,6 +59,7 @@
                             <button onclick="selectAdicionadoDirecto('hermano_sobrino')" id="menu-adic-hermano_sobrino" class="sub-item-adic w-full text-left bg-white font-black text-xs text-slate-800 py-2.5 px-3 rounded shadow-sm hover:bg-slate-50 transition border-l-4 border-transparent uppercase">HERMANO / SOBRINO</button>
                         </div>
                     </div>
+                    <button onclick="selectOtrosServicios()" id="menu-otros-servicios" class="menu-item w-full text-left bg-white font-black text-slate-900 py-3 px-4 rounded shadow-sm hover:bg-slate-50 transition border-l-4 border-transparent">OTROS SERVICIOS</button>
                 </nav>
             </div>
 
@@ -313,7 +314,7 @@
             }
             buildTemporalMenu();
             buildSimuladorSelect();
-            if (currentType === 'adicionado') renderContent();
+            if (currentType === 'adicionado' || currentType === 'servicios') renderContent();
             else selectMembresia('vitalicia');
         }
 
@@ -449,6 +450,20 @@
             container.innerHTML = html;
         }
 
+        function selectOtrosServicios() { currentType = 'servicios'; currentMembresia = 'otros-servicios'; updateActiveMenuClasses('menu-otros-servicios'); renderContent(); }
+        function renderOtrosServicios(contentDisplay, costDisplay) {
+            var grupos = [['Servicios generales', [['Renta locker (precio anual)', currentSede === 'colomos' ? 1650 : 1400], ['TAG vehículo', 200], ['Pase invitado - Adulto', 1100], ['Pase invitado - Niño', 870]]]];
+            if (currentSede === 'country') {
+                grupos.push(['Renta carrito', [['Por día', 850], ['Por mes compartido individual', 2700], ['Por mes individual', 2700], ['Por mes familiar', 3000]]]);
+                grupos.push(['Green Fee', [['1 día entre semana', 2950], ['1 día fin de semana', 3350], ['Cuponera 5 Green Fee', 10860], ['Cuponera 10 Green Fee', 20900], ['Cuponera 15 Green Fee', 29970]]]);
+            }
+            contentDisplay.innerHTML = '<h3 class="text-xl font-black text-slate-800 mb-6 uppercase border-b-2 border-red-600 pb-2">OTROS SERVICIOS - ' + currentSede.toUpperCase() + '</h3>' + grupos.map(function(grupo) {
+                return '<section class="mb-5"><h4 class="font-bold uppercase text-slate-700 mb-2">' + grupo[0] + '</h4><div class="overflow-x-auto rounded-lg border border-slate-200"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold"><th scope="col" class="py-3 px-4">Concepto</th><th scope="col" class="py-3 px-4 text-right">Precio</th></tr></thead><tbody>' + grupo[1].map(function(item) {
+                    return '<tr class="border-b border-slate-100 hover:bg-slate-50"><td class="py-3 px-4 font-semibold text-sm md:text-base">' + item[0] + '</td><td class="py-3 px-4 text-right font-black whitespace-nowrap">' + formatter.format(item[1]) + '</td></tr>';
+                }).join('') + '</tbody></table></div></section>';
+            }).join('') + '<p class="text-xs text-slate-500">Precios en pesos mexicanos (MXN).</p>';
+            costDisplay.innerHTML = '';
+        }
         function selectMembresia(membresiaKey) { currentMembresia = membresiaKey; currentType = 'fija'; updateActiveMenuClasses('menu-' + membresiaKey); renderContent(); }
         function selectTemporal(temporalId) { currentMembresia = temporalId; currentType = 'temporal'; updateActiveMenuClasses('menu-' + temporalId); renderContent(); }
         function selectAdicionadoDirecto(adicionadoKey) { currentMembresia = adicionadoKey; currentType = 'adicionado'; updateActiveMenuClasses('menu-adic-' + adicionadoKey); renderContent(); }
@@ -479,6 +494,8 @@
             var contentDisplay = document.getElementById('content-display');
             var costDisplay = document.getElementById('cost-display');
             if (!contentDisplay || !costDisplay) return;
+            document.getElementById('simulador-container').classList.toggle('hidden', currentType === 'servicios');
+            if (currentType === 'servicios') { renderOtrosServicios(contentDisplay, costDisplay); return; }
 
             if (currentType === 'adicionado') {
                 var infoAdic = data[currentSede].adicionados[currentMembresia];
